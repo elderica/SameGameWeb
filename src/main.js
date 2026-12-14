@@ -1,7 +1,20 @@
 // さめがめ SameGame — vanilla JS engine
-const COLS = 10;
-const ROWS = 12;
-const COLORS = 5;
+const SIZES = {
+  s: { cols: 8, rows: 10 },
+  m: { cols: 10, rows: 12 },
+  l: { cols: 12, rows: 14 },
+};
+const SIZE_LABEL = { s: '小 8×10', m: '中 10×12', l: '大 12×14' };
+
+const CONFIG_KEY = 'samegame-config';
+const savedConfig = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{"colors":5,"size":"m"}');
+const config = {
+  colors: [3, 4, 5].includes(savedConfig.colors) ? savedConfig.colors : 5,
+  size: SIZES[savedConfig.size] ? savedConfig.size : 'm',
+};
+let COLS = SIZES[config.size].cols;
+let ROWS = SIZES[config.size].rows;
+let COLORS = config.colors;
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
@@ -24,7 +37,20 @@ let high = Number(localStorage.getItem(HIGH_KEY) || 0);
 let undoStack = [];
 let gameOver = false;
 
-boardEl.style.setProperty('--cols', COLS);
+function saveConfig() {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+}
+
+function applyConfig() {
+  COLS = SIZES[config.size].cols;
+  ROWS = SIZES[config.size].rows;
+  COLORS = config.colors;
+  boardEl.style.setProperty('--cols', COLS);
+  document.querySelectorAll('[data-colors]').forEach(b =>
+    b.classList.toggle('active', Number(b.dataset.colors) === config.colors));
+  document.querySelectorAll('[data-size]').forEach(b =>
+    b.classList.toggle('active', b.dataset.size === config.size));
+}
 
 function newGame() {
   grid = Array.from({ length: ROWS }, () =>
@@ -36,7 +62,7 @@ function newGame() {
   overlayEl.classList.remove('show');
   render();
   updateHud();
-  statusEl.textContent = '2つ以上つながった同色を選んでください。';
+  statusEl.textContent = `${SIZE_LABEL[config.size]}・${config.colors}色モード。2つ以上つながった同色を選んでください。`;
 }
 
 function groupAt(r, c) {
@@ -217,4 +243,23 @@ newGameBtn.addEventListener('click', newGame);
 restartBtn.addEventListener('click', newGame);
 undoBtn.addEventListener('click', undo);
 
+// 難易度セグメント: 選択を保存して新しいゲームを開始
+document.querySelectorAll('[data-colors]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    config.colors = Number(btn.dataset.colors);
+    saveConfig();
+    applyConfig();
+    newGame();
+  });
+});
+document.querySelectorAll('[data-size]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    config.size = btn.dataset.size;
+    saveConfig();
+    applyConfig();
+    newGame();
+  });
+});
+
+applyConfig();
 newGame();

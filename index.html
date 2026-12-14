@@ -34,7 +34,14 @@ header.page p{color:var(--text-2);font-size:.9rem;margin-top:4px}
 .stat{background:var(--card);border:1px solid oklch(0.90 0.01 95);border-radius:var(--radius);padding:8px 16px;min-width:88px;text-align:center}
 .stat .label{font-size:.72rem;color:var(--text-2);display:block}
 .stat .value{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
-.toolbar{display:flex;gap:10px;justify-content:center;margin:8px 0 16px}
+.settings{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.seg{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid oklch(0.90 0.01 95);border-radius:999px;padding:4px}
+.seg-label{font-size:.75rem;color:var(--text-2);padding:0 6px 0 8px;font-weight:600}
+.seg-btn{border:0;border-radius:999px;padding:7px 14px;background:transparent;color:var(--text-2);cursor:pointer;font-size:.85rem;font-weight:600;transition:background .12s ease-out,color .12s ease-out}
+.seg-btn:hover{color:var(--text)}
+.seg-btn.active{background:var(--accent);color:oklch(0.99 0.005 95)}
+.seg-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar{display:flex;gap:10px;justify-content:center;margin:14px 0 16px}
 .btn{border:0;border-radius:999px;padding:10px 22px;font-weight:600;background:var(--accent);color:oklch(0.99 0.005 95);transition:transform .12s ease-out,opacity .12s ease-out;cursor:pointer}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:scale(.97)}
@@ -75,6 +82,21 @@ header.page p{color:var(--text-2);font-size:.9rem;margin-top:4px}
     <div class="stat"><span class="label">スコア</span><span class="value" id="score">0</span></div>
     <div class="stat"><span class="label">ハイスコア</span><span class="value" id="high">0</span></div>
     <div class="stat"><span class="label">残りブロック</span><span class="value" id="left">0</span></div>
+  </div>
+
+  <div class="settings">
+    <div class="seg" role="group" aria-label="色の数">
+      <span class="seg-label">色</span>
+      <button type="button" class="seg-btn" data-colors="3">3色</button>
+      <button type="button" class="seg-btn" data-colors="4">4色</button>
+      <button type="button" class="seg-btn" data-colors="5">5色</button>
+    </div>
+    <div class="seg" role="group" aria-label="盤面の大きさ">
+      <span class="seg-label">盤面</span>
+      <button type="button" class="seg-btn" data-size="s">小</button>
+      <button type="button" class="seg-btn" data-size="m">中</button>
+      <button type="button" class="seg-btn" data-size="l">大</button>
+    </div>
   </div>
 
   <div class="toolbar">
