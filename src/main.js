@@ -28,14 +28,22 @@ const newGameBtn = document.getElementById('newGame');
 const undoBtn = document.getElementById('undo');
 const restartBtn = document.getElementById('overlayRestart');
 
-const HIGH_KEY = 'samegame-high';
+const HIGH_PREFIX = 'samegame-high'; // キー: samegame-high-<size>-<colors>
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let grid = [];      // grid[row][col] = color index | null
 let score = 0;
-let high = Number(localStorage.getItem(HIGH_KEY) || 0);
+let high = 0;       // 現在のモードのハイスコア
 let undoStack = [];
 let gameOver = false;
+
+function highKey() {
+  return `${HIGH_PREFIX}-${config.size}-${config.colors}`;
+}
+
+function loadHigh() {
+  high = Number(localStorage.getItem(highKey()) || 0);
+}
 
 function saveConfig() {
   localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
@@ -50,6 +58,8 @@ function applyConfig() {
     b.classList.toggle('active', Number(b.dataset.colors) === config.colors));
   document.querySelectorAll('[data-size]').forEach(b =>
     b.classList.toggle('active', b.dataset.size === config.size));
+  loadHigh();
+  document.getElementById('highMode').textContent = `${SIZE_LABEL[config.size]}・${config.colors}色`;
 }
 
 function newGame() {
@@ -149,7 +159,7 @@ function afterMove(removed) {
     score += bonus;
     if (score > high) {
       high = score;
-      localStorage.setItem(HIGH_KEY, String(high));
+      localStorage.setItem(highKey(), String(high));
     }
     updateHud();
     overlayTitle.textContent = rest === 0 ? '完璧！全消し' : 'ゲーム終了';
