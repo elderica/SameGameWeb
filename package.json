@@ -1,0 +1,7 @@
+{
+  "name": "samegame",
+  "private": true,
+  "scripts": {
+    "dev": "node serve.js"
+  }
+}
